@@ -1,5 +1,6 @@
 from flask import Flask, request, jsonify, send_from_directory,render_template
 import mysql.connector
+import os
 
 app = Flask(__name__)
 @app.route("/")
@@ -15,13 +16,17 @@ def home():
 # DATABASE CONNECTION
 # =========================
 
+
+import os
+import mysql.connector
+
 def get_db():
     conn = mysql.connector.connect(
-        host="tramway.proxy.rlwy.net",
-        user="root",
-        password="XogXqGJnbldzActQoTKwQCegkCQkXNuc",
-        database="railway",
-        port=44134
+        host=os.getenv("MYSQL_HOST"),
+        user=os.getenv("MYSQL_USER"),
+        password=os.getenv("MYSQL_PASSWORD"),
+        database=os.getenv("MYSQL_DATABASE"),
+        port=int(os.getenv("MYSQL_PORT"))
     )
     return conn
 
