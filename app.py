@@ -1,20 +1,29 @@
-from flask import Flask, request, jsonify, send_from_directory
+from flask import Flask, request, jsonify, send_from_directory,render_template
 import mysql.connector
 
-app = Flask(__name__, static_folder="static")
+app = Flask(__name__)
+@app.route("/")
+def home():
+    conn = get_db()
+    cursor = conn.cursor()
 
+    cursor.execute("SELECT * FROM Agent")
+    data = cursor.fetchall()
+
+    return str(data)
 # =========================
 # DATABASE CONNECTION
 # =========================
+
 def get_db():
-    return mysql.connector.connect(
-        host="localhost",
+    conn = mysql.connector.connect(
+        host="tramway.proxy.rlwy.net",
         user="root",
-        password="Joshna@7989",
-        database="realestate",
-        autocommit=False, # We will commit manually for safety
-        ssl_disabled=True
+        password="XogXqGJnbldzActQoTKwQCegkCQkXNuc",
+        database="railway",
+        port=44134
     )
+    return conn
 
 print("READY (No global DB connection)")
 
@@ -550,9 +559,6 @@ def properties_simple():
 # =========================
 # FRONTEND
 # =========================
-@app.route("/")
-def home():
-    return send_from_directory("static", "index.html")
 
 @app.route("/<path:path>")
 def static_proxy(path):
@@ -565,4 +571,4 @@ def favicon():
 
 # =========================
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(host="0.0.0.0", port=10000)
