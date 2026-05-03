@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>PropVault — Real Estate Management</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --navy:#0C1A2E;--navy2:#142038;--ink:#1A2B3C;
+  --blue:#1558A8;--sky:#2280D8;--aqua:#00B8A0;
+  --gold:#F0A500;--rose:#E0485F;--violet:#6B52D4;
+  --bg:#EFF2F7;--card:#FFFFFF;--muted:#7A8BA0;
+  --border:#DDE4EE;--text:#1A2B3C;--sidebar-w:256px;
+  --font-head:'Syne',sans-serif;--font-body:'DM Sans',sans-serif;
+  --rad:14px;--rad-sm:10px;
+  --shadow:0 2px 12px rgba(0,0,0,.07);
+  --shadow-lg:0 8px 32px rgba(0,0,0,.12);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:var(--font-body);background:var(--bg);color:var(--text);display:flex;min-height:100vh;font-size:14px;}
+
+/* ── SIDEBAR ── */
+.sb{width:var(--sidebar-w);min-height:100vh;background:var(--navy);position:fixed;left:0;top:0;z-index:100;display:flex;flex-direction:column;}
+.sb-logo{padding:26px 22px 18px;border-bottom:1px solid rgba(255,255,255,.06);}
+.sb-logo-mark{font-family:var(--font-head);font-size:22px;font-weight:800;color:#fff;letter-spacing:-.5px;}
+.sb-logo-mark em{color:var(--aqua);font-style:normal;}
+.sb-logo-sub{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.3);margin-top:2px;}
+nav{flex:1;padding:14px 0;overflow-y:auto;}
+.nav-sec{padding:5px 18px 3px;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.2);margin-top:10px;}
+.nav-item{display:flex;align-items:center;gap:11px;padding:10px 18px;cursor:pointer;color:rgba(255,255,255,.5);font-size:13.5px;border-left:3px solid transparent;transition:all .15s;margin:1px 0;}
+.nav-item svg{opacity:.7;flex-shrink:0;}
+.nav-item:hover{color:rgba(255,255,255,.85);background:rgba(255,255,255,.04);}
+.nav-item.active{color:#fff;background:rgba(34,128,216,.18);border-left-color:var(--sky);}
+.nav-item.active svg{opacity:1;}
+.sb-foot{padding:18px;border-top:1px solid rgba(255,255,255,.06);}
+.sb-user{display:flex;align-items:center;gap:10px;}
+.sb-av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--sky),var(--aqua));display:flex;align-items:center;justify-content:center;font-family:var(--font-head);font-weight:700;font-size:13px;color:#fff;flex-shrink:0;}
+.sb-uname{font-size:13px;font-weight:500;color:#fff;}
+.sb-urole{font-size:10px;color:rgba(255,255,255,.35);}
+
+/* ── MAIN ── */
+.main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;}
+
+/* ── TOPBAR ── */
+.topbar{background:var(--card);border-bottom:1px solid var(--border);height:60px;padding:0 28px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:80;}
+.topbar-l{display:flex;flex-direction:column;}
+.topbar-title{font-family:var(--font-head);font-size:17px;font-weight:700;color:var(--navy);}
+.topbar-bc{font-size:11px;color:var(--muted);}
+.topbar-r{display:flex;align-items:center;gap:10px;}
+.search{display:flex;align-items:center;gap:8px;background:var(--bg);border:1.5px solid var(--border);border-radius:var(--rad-sm);padding:0 12px;height:36px;width:200px;transition:border-color .2s;}
+.search:focus-within{border-color:var(--sky);}
+.search input{border:none;background:none;font-size:13px;color:var(--text);outline:none;width:100%;font-family:var(--font-body);}
+.search input::placeholder{color:var(--muted);}
+.ibtn{width:36px;height:36px;border-radius:var(--rad-sm);border:1.5px solid var(--border);background:var(--card);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;position:relative;}
+.ibtn:hover{border-color:var(--sky);color:var(--sky);}
+.notif-dot{position:absolute;top:7px;right:7px;width:7px;height:7px;border-radius:50%;background:var(--rose);border:2px solid var(--card);}
+.add-btn{display:inline-flex;align-items:center;gap:7px;background:linear-gradient(135deg,var(--blue),var(--sky));color:#fff;border:none;border-radius:var(--rad-sm);padding:0 16px;height:36px;font-family:var(--font-body);font-size:13.5px;font-weight:500;cursor:pointer;transition:all .18s;white-space:nowrap;}
+.add-btn:hover{transform:translateY(-1px);box-shadow:0 5px 18px rgba(34,128,216,.35);}
+
+/* ── CONTENT ── */
+.content{padding:24px 28px;flex:1;}
+
+/* ── PAGES ── */
+.page{display:none;}.page.active{display:block;}
+
+/* ── STAT CARDS ── */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px;}
+.stat{background:var(--card);border-radius:var(--rad);padding:20px 22px;border:1.5px solid var(--border);transition:transform .15s,box-shadow .15s;cursor:default;position:relative;overflow:hidden;}
+.stat:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg);}
+.stat::after{content:'';position:absolute;top:-20px;right:-20px;width:80px;height:80px;border-radius:50%;opacity:.06;}
+.stat.s-blue::after{background:var(--blue);}
+.stat.s-aqua::after{background:var(--aqua);}
+.stat.s-gold::after{background:var(--gold);}
+.stat.s-rose::after{background:var(--rose);}
+.stat-ico{width:38px;height:38px;border-radius:var(--rad-sm);display:flex;align-items:center;justify-content:center;margin-bottom:12px;}
+.stat.s-blue .stat-ico{background:rgba(21,88,168,.1);color:var(--blue);}
+.stat.s-aqua .stat-ico{background:rgba(0,184,160,.1);color:var(--aqua);}
+.stat.s-gold .stat-ico{background:rgba(240,165,0,.1);color:var(--gold);}
+.stat.s-rose .stat-ico{background:rgba(224,72,95,.1);color:var(--rose);}
+.stat-val{font-family:var(--font-head);font-size:28px;font-weight:800;color:var(--navy);line-height:1;}
+.stat-lbl{font-size:12px;color:var(--muted);margin-top:3px;}
+.stat-tag{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:500;margin-top:8px;padding:2px 7px;border-radius:5px;}
+.stat-tag.up{background:rgba(0,184,160,.1);color:var(--aqua);}
+.stat-tag.dn{background:rgba(224,72,95,.1);color:var(--rose);}
+
+/* ── PANEL ── */
+.panel{background:var(--card);border-radius:var(--rad);border:1.5px solid var(--border);overflow:hidden;}
+.ph{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.ph-title{font-family:var(--font-head);font-size:14px;font-weight:700;color:var(--navy);}
+.ph-action{font-size:12px;color:var(--sky);cursor:pointer;font-weight:500;}
+.ph-action:hover{text-decoration:underline;}
+
+/* ── TABLE ── */
+.tbl{width:100%;border-collapse:collapse;}
+.tbl th{font-size:10.5px;letter-spacing:.7px;text-transform:uppercase;color:var(--muted);font-weight:500;padding:10px 18px;text-align:left;background:var(--bg);border-bottom:1px solid var(--border);}
+.tbl td{padding:13px 18px;border-bottom:1px solid var(--border);vertical-align:middle;}
+.tbl tr:last-child td{border-bottom:none;}
+.tbl tbody tr{transition:background .12s;cursor:default;}
+.tbl tbody tr:hover td{background:rgba(34,128,216,.025);}
+
+.prop-row{display:flex;align-items:center;gap:12px;}
+.prop-thumb{width:40px;height:40px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.prop-name{font-weight:500;color:var(--navy);font-size:13.5px;}
+.prop-loc{font-size:11.5px;color:var(--muted);margin-top:1px;}
+
+.badge{display:inline-block;padding:3px 9px;border-radius:6px;font-size:11px;font-weight:600;letter-spacing:.3px;}
+.badge.available{background:rgba(0,184,160,.1);color:#008C76;}
+.badge.sold{background:rgba(224,72,95,.1);color:#B52D40;}
+.badge.rented{background:rgba(240,165,0,.1);color:#A06E00;}
+.type-tag{display:inline-block;padding:3px 9px;border-radius:6px;font-size:11px;font-weight:500;background:rgba(34,128,216,.08);color:var(--blue);}
+
+/* ── TWO-COL ── */
+.two-col{display:grid;grid-template-columns:1fr 320px;gap:18px;margin-bottom:20px;}
+.three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;margin-bottom:20px;}
+.two-even{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:20px;}
+
+/* ── INQUIRY LIST ── */
+.inq-item{display:flex;align-items:flex-start;gap:12px;padding:13px 20px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .12s;}
+.inq-item:last-child{border-bottom:none;}
+.inq-item:hover{background:rgba(34,128,216,.025);}
+.inq-av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--font-head);font-size:12px;font-weight:700;color:#fff;flex-shrink:0;}
+.inq-body{flex:1;min-width:0;}
+.inq-name{font-size:13.5px;font-weight:500;color:var(--navy);}
+.inq-msg{font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.inq-prop{font-size:11px;color:var(--sky);margin-top:2px;}
+.inq-date{font-size:10.5px;color:var(--muted);}
+.inq-dot{width:7px;height:7px;border-radius:50%;background:var(--sky);margin-top:5px;flex-shrink:0;}
+
+/* ── AGENT CARDS ── */
+.agent-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:18px;}
+.agent-card{border:1.5px solid var(--border);border-radius:var(--rad-sm);padding:16px;display:flex;flex-direction:column;align-items:center;text-align:center;transition:all .15s;cursor:pointer;}
+.agent-card:hover{border-color:var(--sky);background:rgba(34,128,216,.03);}
+.agent-av{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--font-head);font-size:15px;font-weight:700;color:#fff;margin-bottom:9px;}
+.agent-name{font-size:13px;font-weight:600;color:var(--navy);}
+.agent-stat{font-size:11px;color:var(--muted);margin-top:2px;}
+.agent-comm{font-size:12px;font-weight:600;color:var(--aqua);margin-top:5px;}
+
+/* ── CHART ── */
+.chart-area{padding:16px 20px 10px;}
+.bars{display:flex;align-items:flex-end;gap:7px;height:100px;margin-bottom:8px;}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;}
+.bar{width:100%;border-radius:5px 5px 0 0;background:var(--sky);transition:background .2s,height .5s;}
+.bar:hover{background:var(--aqua);}
+.bar-lbl{font-size:10px;color:var(--muted);}
+.donut-wrap{display:flex;align-items:center;justify-content:center;padding:18px 20px;gap:28px;}
+.donut-legend{display:flex;flex-direction:column;gap:10px;}
+.leg-item{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text);}
+.leg-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+
+/* ── FORMS / MODAL ── */
+.overlay{position:fixed;inset:0;background:rgba(10,20,38,.55);z-index:200;display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px);}
+.overlay.open{display:flex;}
+.modal{background:var(--card);border-radius:20px;width:580px;max-width:95vw;max-height:90vh;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.22);animation:mIn .2s ease;}
+@keyframes mIn{from{transform:translateY(24px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-h{padding:22px 26px 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);flex-shrink:0;}
+.modal-title{font-family:var(--font-head);font-size:16px;font-weight:700;color:var(--navy);}
+.modal-close{width:30px;height:30px;border-radius:8px;border:none;background:var(--bg);cursor:pointer;font-size:15px;color:var(--muted);display:flex;align-items:center;justify-content:center;}
+.modal-close:hover{background:var(--border);}
+.modal-body{padding:22px 26px;overflow-y:auto;flex:1;}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.fg{display:flex;flex-direction:column;gap:5px;}
+.fg.full{grid-column:1/-1;}
+.flbl{font-size:11px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;}
+.finp{height:38px;border:1.5px solid var(--border);border-radius:var(--rad-sm);padding:0 12px;font-size:13.5px;color:var(--text);font-family:var(--font-body);background:var(--bg);outline:none;transition:border-color .15s;width:100%;}
+.finp:focus{border-color:var(--sky);background:var(--card);}
+select.finp{cursor:pointer;}
+textarea.finp{height:72px;resize:vertical;padding:10px 12px;line-height:1.5;}
+.modal-f{padding:16px 26px;border-top:1px solid var(--border);display:flex;gap:10px;justify-content:flex-end;flex-shrink:0;}
+.btn{height:38px;border-radius:var(--rad-sm);border:none;cursor:pointer;font-family:var(--font-body);font-size:13.5px;font-weight:500;padding:0 18px;transition:all .15s;}
+.btn-ghost{background:var(--bg);color:var(--muted);border:1.5px solid var(--border);}
+.btn-ghost:hover{border-color:var(--sky);color:var(--sky);}
+.btn-primary{background:linear-gradient(135deg,var(--blue),var(--sky));color:#fff;}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 5px 18px rgba(34,128,216,.3);}
+.btn-danger{background:rgba(224,72,95,.1);color:var(--rose);border:1.5px solid rgba(224,72,95,.2);}
+.btn-danger:hover{background:var(--rose);color:#fff;}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:26px;right:26px;z-index:500;background:var(--navy);color:#fff;border-radius:12px;padding:12px 18px;font-size:13.5px;display:flex;align-items:center;gap:9px;box-shadow:0 8px 28px rgba(0,0,0,.22);transform:translateY(80px);opacity:0;transition:all .28s;max-width:340px;}
+.toast.show{transform:translateY(0);opacity:1;}
+
+/* ── MISC ── */
+.empty{padding:40px;text-align:center;color:var(--muted);font-size:13.5px;}
+.row-actions{display:flex;gap:6px;}
+.ra-btn{width:28px;height:28px;border:1.5px solid var(--border);background:none;border-radius:7px;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;transition:all .15s;color:var(--muted);}
+.ra-btn:hover.edit{border-color:var(--sky);color:var(--sky);}
+.ra-btn:hover.del{border-color:var(--rose);color:var(--rose);}
+.section-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.section-title{font-family:var(--font-head);font-size:16px;font-weight:700;color:var(--navy);}
+.filter-row{display:flex;gap:8px;align-items:center;}
+.filter-sel{height:34px;border:1.5px solid var(--border);border-radius:var(--rad-sm);padding:0 10px;font-size:12.5px;background:var(--card);color:var(--text);outline:none;font-family:var(--font-body);}
+.filter-sel:focus{border-color:var(--sky);}
+.color-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;}
+.summary-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px;}
+.sum-card{background:var(--card);border:1.5px solid var(--border);border-radius:var(--rad);padding:16px 18px;}
+.sum-val{font-family:var(--font-head);font-size:22px;font-weight:800;color:var(--navy);}
+.sum-lbl{font-size:11.5px;color:var(--muted);margin-top:2px;}
+.progress-bar{height:6px;background:var(--border);border-radius:3px;overflow:hidden;margin-top:8px;}
+.progress-fill{height:100%;border-radius:3px;transition:width .6s;}
+.page-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;}
+.pg-title{font-family:var(--font-head);font-size:20px;font-weight:800;color:var(--navy);}
+.pg-sub{font-size:12.5px;color:var(--muted);margin-top:2px;}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sb">
+  <div class="sb-logo">
+    <div class="sb-logo-mark">Prop<em>Vault</em></div>
+    <div class="sb-logo-sub">Real Estate CRM</div>
+  </div>
+  <nav>
+    <div class="nav-sec">Main</div>
+    <div class="nav-item active" data-page="dashboard" onclick="goPage('dashboard',this)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      Dashboard
+    </div>
+    <div class="nav-item" data-page="properties" onclick="goPage('properties',this)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Properties
+    </div>
+    <div class="nav-item" data-page="clients" onclick="goPage('clients',this)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+      Clients
+    </div>
+    <div class="nav-item" data-page="agents" onclick="goPage('agents',this)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="5"/><path d="M3 21v-1a7 7 0 0114 0v1"/></svg>
+      Agents
+    </div>
+    <div class="nav-sec">Operations</div>
+    <div class="nav-item" data-page="transactions" onclick="goPage('transactions',this)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+      Transactions
+    </div>
+    <div class="nav-item" data-page="inquiries" onclick="goPage('inquiries',this)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+      Inquiries
+    </div>
+    <div class="nav-sec">Analytics</div>
+    <div class="nav-item" data-page="analytics" onclick="goPage('analytics',this)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      Analytics
+    </div>
+  </nav>
+  <div class="sb-foot">
+    <div class="sb-user">
+      <div class="sb-av">AJ</div>
+      <div>
+        <div class="sb-uname">Ala Joshna</div>
+        <div class="sb-urole">Admin · AP24110010988</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-l">
+      <div class="topbar-title" id="topbar-title">Dashboard</div>
+      <div class="topbar-bc" id="topbar-bc">Home › Overview</div>
+    </div>
+    <div class="topbar-r">
+      <div class="search">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="color:var(--muted);flex-shrink:0"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="global-search" placeholder="Search…" oninput="globalSearch(this.value)"/>
+      </div>
+      <div class="ibtn"><div class="notif-dot"></div>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/></svg>
+      </div>
+      <button class="add-btn" id="topbar-add-btn" onclick="openAddModal()" style="display: none;">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <span id="add-btn-label">Add Property</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- ═══ DASHBOARD ═══ -->
+    <div class="page active" id="page-dashboard">
+      <div class="stats" id="dash-stats">
+        <div class="stat s-blue"><div class="stat-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg></div><div class="stat-val" id="s-props">—</div><div class="stat-lbl">Total Properties</div><div class="stat-tag up" id="s-avail">— available</div></div>
+        <div class="stat s-aqua"><div class="stat-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><div class="stat-val" id="s-clients">—</div><div class="stat-lbl">Active Clients</div><div class="stat-tag up">↑ all active</div></div>
+        <div class="stat s-gold"><div class="stat-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></div><div class="stat-val" id="s-txns">—</div><div class="stat-lbl">Transactions</div><div class="stat-tag up" id="s-inqs">— inquiries</div></div>
+        <div class="stat s-rose"><div class="stat-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div><div class="stat-val" id="s-rev">—</div><div class="stat-lbl">Total Revenue</div><div class="stat-tag up">all time</div></div>
+      </div>
+
+      <div class="two-col">
+        <div class="panel">
+          <div class="ph"><div class="ph-title">Recent Properties</div><div class="ph-action" onclick="goPage('properties',document.querySelector('[data-page=properties]'))">View all →</div></div>
+          <table class="tbl"><thead><tr><th>Property</th><th>Type</th><th>Price</th><th>Status</th></tr></thead>
+          <tbody id="dash-prop-tbody"><tr><td colspan="4" class="empty">Loading…</td></tr></tbody></table>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div class="panel">
+            <div class="ph"><div class="ph-title">Quick Actions</div></div>
+            <div style="padding:14px;">
+              <div style="display:flex;flex-direction:column;gap:8px;">
+
+                <div onclick="goPage('clients',document.querySelector('[data-page=clients]'));setTimeout(openAddModal,100)" style="display:flex;align-items:center;gap:12px;padding:12px;border:1.5px solid var(--border);border-radius:var(--rad-sm);cursor:pointer;transition:all .15s;" onmouseover="this.style.borderColor='var(--aqua)'" onmouseout="this.style.borderColor='var(--border)'">
+                  <div style="width:36px;height:36px;border-radius:9px;background:rgba(0,184,160,.1);color:var(--aqua);display:flex;align-items:center;justify-content:center;font-size:17px;">👤</div>
+                  <div><div style="font-size:13.5px;font-weight:500;color:var(--navy)">Register Client</div><div style="font-size:11.5px;color:var(--muted)">New client profile</div></div>
+                  <span style="margin-left:auto;color:var(--muted)">›</span>
+                </div>
+                <div onclick="goPage('transactions',document.querySelector('[data-page=transactions]'));setTimeout(openAddModal,100)" style="display:flex;align-items:center;gap:12px;padding:12px;border:1.5px solid var(--border);border-radius:var(--rad-sm);cursor:pointer;transition:all .15s;" onmouseover="this.style.borderColor='var(--gold)'" onmouseout="this.style.borderColor='var(--border)'">
+                  <div style="width:36px;height:36px;border-radius:9px;background:rgba(240,165,0,.1);color:var(--gold);display:flex;align-items:center;justify-content:center;font-size:17px;">💳</div>
+                  <div><div style="font-size:13.5px;font-weight:500;color:var(--navy)">Record Transaction</div><div style="font-size:11.5px;color:var(--muted)">Sale or rental</div></div>
+                  <span style="margin-left:auto;color:var(--muted)">›</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="panel" style="flex:1;">
+            <div class="ph"><div class="ph-title">Recent Inquiries</div><div class="ph-action" onclick="goPage('inquiries',document.querySelector('[data-page=inquiries]'))">All →</div></div>
+            <div id="dash-inq-list"><div class="empty">Loading…</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="two-even">
+        <div class="panel">
+          <div class="ph"><div class="ph-title">Transactions by Month</div></div>
+          <div class="chart-area">
+            <div class="bars" id="dash-bars">
+              <div class="bar-col"><div class="bar" style="height:20px"></div><div class="bar-lbl">J</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="ph"><div class="ph-title">Top Agents</div></div>
+          <div class="agent-grid" id="dash-agents">
+            <div class="empty" style="grid-column:1/-1">Loading…</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ PROPERTIES ═══ -->
+    <div class="page" id="page-properties">
+      <div class="page-header">
+        <div><div class="pg-title">Properties</div><div class="pg-sub">Manage all property listings</div></div>
+        <div class="filter-row">
+          <select class="filter-sel" id="prop-filter-status" onchange="loadProperties()"><option value="">All Status</option><option>Available</option><option>Sold</option><option>Rented</option></select>
+          <select class="filter-sel" id="prop-filter-type" onchange="loadProperties()"><option value="">All Types</option></select>
+        </div>
+      </div>
+      <div class="panel">
+        <table class="tbl">
+          <thead><tr><th>Property</th><th>Type</th><th>Price</th><th>Size</th><th>Status</th><th>Agent</th><th>Actions</th></tr></thead>
+          <tbody id="prop-tbody"><tr><td colspan="7" class="empty">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ═══ CLIENTS ═══ -->
+    <div class="page" id="page-clients">
+      <div class="page-header">
+        <div><div class="pg-title">Clients</div><div class="pg-sub">All registered client profiles</div></div>
+      </div>
+      <div class="panel">
+        <table class="tbl">
+          <thead><tr><th>Name</th><th>Phone</th><th>Email</th><th>Budget</th><th>Actions</th></tr></thead>
+          <tbody id="client-tbody"><tr><td colspan="5" class="empty">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ═══ AGENTS ═══ -->
+    <div class="page" id="page-agents">
+      <div class="page-header">
+        <div><div class="pg-title">Agents</div><div class="pg-sub">Real estate agent management</div></div>
+      </div>
+      <div class="panel">
+        <table class="tbl">
+          <thead><tr><th>Agent</th><th>Phone</th><th>Email</th><th>Commission</th><th>Properties</th><th>Transactions</th><th>Actions</th></tr></thead>
+          <tbody id="agent-tbody"><tr><td colspan="7" class="empty">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ═══ TRANSACTIONS ═══ -->
+    <div class="page" id="page-transactions">
+      <div class="page-header">
+        <div><div class="pg-title">Transactions</div><div class="pg-sub">All sales and rental records</div></div>
+      </div>
+      <div class="panel">
+        <table class="tbl">
+          <thead><tr><th>ID</th><th>Property</th><th>Client</th><th>Agent</th><th>Type</th><th>Date</th><th>Amount</th><th>Mode</th></tr></thead>
+          <tbody id="txn-tbody"><tr><td colspan="8" class="empty">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ═══ INQUIRIES ═══ -->
+    <div class="page" id="page-inquiries">
+      <div class="page-header">
+        <div><div class="pg-title">Inquiries</div><div class="pg-sub">Client property inquiries</div></div>
+      </div>
+      <div class="panel">
+        <table class="tbl">
+          <thead><tr><th>Client</th><th>Phone</th><th>Property</th><th>Message</th><th>Date</th></tr></thead>
+          <tbody id="inq-tbody"><tr><td colspan="5" class="empty">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ═══ ANALYTICS ═══ -->
+    <div class="page" id="page-analytics">
+      <div class="page-header">
+        <div><div class="pg-title">Analytics</div><div class="pg-sub">Business insights & reports</div></div>
+      </div>
+      <div class="summary-row" id="ana-summary"></div>
+      <div class="two-even">
+        <div class="panel">
+          <div class="ph"><div class="ph-title">Properties by Type</div></div>
+          <div id="ana-type" style="padding:16px 20px;"></div>
+        </div>
+        <div class="panel">
+          <div class="ph"><div class="ph-title">Properties by Status</div></div>
+          <div id="ana-status" style="padding:16px 20px;"></div>
+        </div>
+      </div>
+      <div class="two-even">
+        <div class="panel">
+          <div class="ph"><div class="ph-title">Top Cities</div></div>
+          <div id="ana-city" style="padding:16px 20px;"></div>
+        </div>
+        <div class="panel">
+          <div class="ph"><div class="ph-title">Agent Performance</div></div>
+          <div id="ana-agent" style="padding:16px 20px;"></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</main>
+
+<!-- ═══ MODAL ═══ -->
+<div class="overlay" id="modal-overlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-h">
+      <div class="modal-title" id="modal-title">Add Property</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-f">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" id="modal-save-btn" onclick="saveModal()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span id="toast-ico">✅</span>
+  <span id="toast-msg">Done!</span>
+</div>
+
+<script>
+// ─────── STATE ───────
+let currentPage = 'dashboard';
+let modalAction = null;
+let editId = null;
+let lookups = {};
+
+const COLORS = ['#2280D8','#00B8A0','#F0A500','#E0485F','#6B52D4','#1558A8'];
+const AVATARS = ['#2280D8','#00B8A0','#F0A500','#E0485F','#6B52D4'];
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const EMOJI_MAP = {'Apartment':'🏙','Villa':'🏡','Land':'🌾','Commercial':'🏢'};
+
+// ─────── NAVIGATION ───────
+function goPage(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  if (el) el.classList.add('active');
+  currentPage = id;
+  const titles = {dashboard:'Dashboard',properties:'Properties',clients:'Clients',agents:'Agents',transactions:'Transactions',inquiries:'Inquiries',analytics:'Analytics'};
+  const addLabels = {properties:'Add Property',clients:'Add Client',agents:'Add Agent',transactions:'Add Transaction',inquiries:'Add Inquiry',dashboard:'',analytics:''};
+  document.getElementById('topbar-title').textContent = titles[id] || id;
+  document.getElementById('topbar-bc').textContent = 'Home › ' + (titles[id] || id);
+  document.getElementById('add-btn-label').textContent = addLabels[id] || 'Add';
+  document.getElementById('topbar-add-btn').style.display = ['dashboard','analytics'].includes(id) ? 'none' : '';
+  loadPage(id);
+}
+
+function loadPage(id) {
+  if (id==='dashboard') loadDashboard();
+  else if (id==='properties') loadProperties();
+  else if (id==='clients') loadClients();
+  else if (id==='agents') loadAgents();
+  else if (id==='transactions') loadTransactions();
+  else if (id==='inquiries') loadInquiries();
+  else if (id==='analytics') loadAnalytics();
+}
+
+// ─────── API HELPERS ───────
+async function api(path, opts = {}) {
+  const r = await fetch(path, {
+    headers: { 'Content-Type': 'application/json' },
+    ...opts
+  });
+
+  if (!r.ok) {
+    const text = await r.text();
+    console.error("API ERROR:", text);
+    throw new Error("API failed");
+  }
+
+  return r.json();
+}
+function fmt_price(p) {
+  if (p === undefined || p === null || isNaN(p)) return '₹0';
+
+  p = Number(p);
+
+  if (p >= 10000000) return '₹' + (p / 10000000).toFixed(1) + 'Cr';
+  if (p >= 100000) return '₹' + (p / 100000).toFixed(1) + 'L';
+
+  return '₹' + p.toLocaleString('en-IN');
+}
+function initials(name) {
+  if (!name || typeof name !== 'string') return '?';
+  return name.split(' ')
+             .map(w => w[0])
+             .join('')
+             .toUpperCase()
+             .slice(0,2);
+}
+
+function avatar(name, size=32) {
+  const col = AVATARS[name.charCodeAt(0) % AVATARS.length];
+  return `<div style="width:${size}px;height:${size}px;border-radius:50%;background:${col};display:inline-flex;align-items:center;justify-content:center;font-family:var(--font-head);font-size:${Math.floor(size*.38)}px;font-weight:700;color:#fff;flex-shrink:0">${initials(name)}</div>`;
+}
+
+// ─────── DASHBOARD ───────
+async function loadDashboard() {
+  const s = await api('/api/stats');
+  document.getElementById('s-props').textContent = s.properties;
+  document.getElementById('s-clients').textContent = s.clients;
+  document.getElementById('s-txns').textContent = s.transactions;
+  document.getElementById('s-rev').textContent = fmt_price(s.revenue || 0);
+  document.getElementById('s-avail').textContent = '↑ ' + s.available + ' available';
+  document.getElementById('s-inqs').textContent = s.inquiries + ' inquiries';
+
+  // Recent properties
+  const props = await api('/api/properties?limit=5');
+  const tbody = document.getElementById('dash-prop-tbody');
+  if (!props.length) { tbody.innerHTML='<tr><td colspan="4" class="empty">No properties yet</td></tr>'; return; }
+  tbody.innerHTML = props.map(p=>`
+    <tr><td><div class="prop-row">
+      <div class="prop-thumb" style="background:linear-gradient(135deg,${COLORS[p.property_id%COLORS.length]},${COLORS[(p.property_id+2)%COLORS.length]})">${EMOJI_MAP[p.type_name]||'🏠'}</div>
+      <div><div class="prop-name">${p.title}</div><div class="prop-loc">📍 ${p.city}, ${p.state}</div></div>
+    </div></td>
+    <td><span class="type-tag">${p.type_name||'—'}</span></td>
+    <td style="font-weight:600;color:var(--navy)">${fmt_price(p.price || 0)}</td>
+    <td><span class="badge ${(p.status || 'available').toLowerCase()}">${p.status || 'Available'}</span></td></tr>
+  `).join('');
+
+  // Inquiries
+  const inqs = await api('/api/inquiries');
+  const il = document.getElementById('dash-inq-list');
+  if (!inqs.length) { il.innerHTML='<div class="empty">No inquiries yet</div>'; }
+  else il.innerHTML = inqs.slice(0,4).map(i=>`
+    <div class="inq-item">
+      ${avatar(i.client_name||'?',34)}
+      <div class="inq-body">
+        <div class="inq-name">${i.client_name}</div>
+        <div class="inq-msg">${i.message||'No message'}</div>
+        <div class="inq-prop">🏠 ${i.property_title}</div>
+      </div>
+      <div><div class="inq-date">${i.date}</div><div class="inq-dot" style="margin:4px 0 0 auto;width:7px;height:7px;border-radius:50%;background:var(--sky)"></div></div>
+    </div>
+  `).join('');
+
+  // Chart
+  const ana = await api('/api/analytics');
+  const bars = document.getElementById('dash-bars');
+  const monthMap = {};
+  ana.monthly.forEach(m => monthMap[m.month] = m.value);
+  const maxV = Math.max(...MONTHS.map((_,i)=>monthMap[String(i+1).padStart(2,'0')]||0), 1);
+  bars.innerHTML = MONTHS.map((_,i) => {
+    const m = String(i+1).padStart(2,'0');
+    const v = monthMap[m]||0;
+    const h = Math.max(Math.round((v/maxV)*90), v>0?8:4);
+    return `<div class="bar-col"><div class="bar" style="height:${h}px;opacity:${v>0?1:0.3}"></div><div class="bar-lbl">${MONTHS[i][0]}</div></div>`;
+  }).join('');
+
+  // Agents
+  const agents = await api('/api/agents');
+  document.getElementById('dash-agents').innerHTML = agents.slice(0,4).map(a=>`
+    <div class="agent-card">
+      <div class="agent-av" style="background:linear-gradient(135deg,${COLORS[a.agent_id%COLORS.length]},${COLORS[(a.agent_id+2)%COLORS.length]})">${initials(a.name)}</div>
+      <div class="agent-name">${a.name}</div>
+      <div class="agent-stat">${a.properties_managed} prop · ${a.transactions_done} txn</div>
+      <div class="agent-comm">${a.commission}% commission</div>
+    </div>
+  `).join('');
+}
+
+// ─────── PROPERTIES ───────
+async function loadProperties() {
+  await loadLookups();
+  const types = await api('/api/lookup/types');
+  const sel = document.getElementById('prop-filter-type');
+  if (sel && sel.options.length <= 1) {
+    types.forEach(t => sel.innerHTML += `<option value="${t.type_id}">${t.type_name}</option>`);
+  }
+  const status = document.getElementById('prop-filter-status').value;
+  const typeId = document.getElementById('prop-filter-type').value;
+  let props = await api('/api/properties');
+  if (status) props = props.filter(p=>p.status===status);
+  if (typeId) props = props.filter(p=>String(p.type_id)===typeId||p.type_name===(types.find(t=>t.type_id==typeId)||{}).type_name);
+  const tbody = document.getElementById('prop-tbody');
+  if (!props.length) { tbody.innerHTML='<tr><td colspan="7" class="empty">No properties found</td></tr>'; return; }
+  tbody.innerHTML = props.map(p=>`
+    <tr><td><div class="prop-row">
+      <div class="prop-thumb" style="background:linear-gradient(135deg,${COLORS[p.property_id%COLORS.length]},${COLORS[(p.property_id+2)%COLORS.length]})">${EMOJI_MAP[p.type_name]||'🏠'}</div>
+      <div><div class="prop-name">${p.title}</div><div class="prop-loc">📍 ${p.city||'—'}, ${p.state||'—'}</div></div>
+    </div></td>
+    <td><span class="type-tag">${p.type_name||'—'}</span></td>
+    <td style="font-weight:600;color:var(--navy)">${fmt_price(p.price)}</td>
+    <td style="color:var(--muted)">${p.size ? Number(p.size).toLocaleString()+' sqft' : '—'}</td>
+    <td><span class="badge ${p.status.toLowerCase()}">${p.status}</span></td>
+    <td style="color:var(--muted)">${p.agent_name||'—'}</td>
+    <td><div class="row-actions">
+      <button class="ra-btn edit" onclick="editProperty(${p.property_id})" title="Edit">✏️</button>
+      <button class="ra-btn del" onclick="deleteItem('/api/properties/${p.property_id}','property',loadProperties)" title="Delete">🗑</button>
+    </div></td></tr>
+  `).join('');
+}
+
+// ─────── CLIENTS ───────
+async function loadClients() {
+  const clients = await api('/api/clients');
+  const tbody = document.getElementById('client-tbody');
+  if (!clients.length) { tbody.innerHTML='<tr><td colspan="5" class="empty">No clients yet</td></tr>'; return; }
+  tbody.innerHTML = clients.map(c=>`
+    <tr><td><div style="display:flex;align-items:center;gap:10px">
+      ${avatar(c.name)}
+      <div><div style="font-weight:500;color:var(--navy)">${c.name}</div><div style="font-size:11px;color:var(--muted)">ID: ${c.client_id}</div></div>
+    </div></td>
+    <td style="color:var(--muted)">${c.phone||'—'}</td>
+    <td style="color:var(--muted)">${c.email||'—'}</td>
+    <td style="font-weight:600;color:var(--navy)">${fmt_price(c.budget || 0)}</td>
+    <td><div class="row-actions">
+      <button class="ra-btn edit" onclick="editClient(${c.client_id},'${c.name}','${c.phone||''}','${c.email||''}',${c.budget})" title="Edit">✏️</button>
+      <button class="ra-btn del" onclick="deleteItem('/api/clients/${c.client_id}','client',loadClients)" title="Delete">🗑</button>
+    </div></td></tr>
+  `).join('');
+}
+
+// ─────── AGENTS ───────
+async function loadAgents() {
+  const agents = await api('/api/agents');
+  const tbody = document.getElementById('agent-tbody');
+  if (!agents.length) { tbody.innerHTML='<tr><td colspan="7" class="empty">No agents yet</td></tr>'; return; }
+  tbody.innerHTML = agents.map(a=>`
+    <tr><td><div style="display:flex;align-items:center;gap:10px">
+      <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,${COLORS[a.agent_id%COLORS.length]},${COLORS[(a.agent_id+2)%COLORS.length]});display:flex;align-items:center;justify-content:center;font-family:var(--font-head);font-weight:700;font-size:13px;color:#fff">${initials(a.name)}</div>
+      <div style="font-weight:500;color:var(--navy)">${a.name}</div>
+    </div></td>
+    <td style="color:var(--muted)">${a.phone||'—'}</td>
+    <td style="color:var(--muted)">${a.email||'—'}</td>
+    <td><span style="font-weight:600;color:var(--aqua)">${a.commission}%</span></td>
+    <td style="text-align:center;font-weight:600;color:var(--navy)">${a.properties_managed}</td>
+    <td style="text-align:center;font-weight:600;color:var(--navy)">${a.transactions_done}</td>
+    <td><div class="row-actions">
+      <button class="ra-btn edit" onclick="editAgent(${a.agent_id},'${a.name}','${a.phone||''}','${a.email||''}',${a.commission})" title="Edit">✏️</button>
+      <button class="ra-btn del" onclick="deleteItem('/api/agents/${a.agent_id}','agent',loadAgents)" title="Delete">🗑</button>
+    </div></td></tr>
+  `).join('');
+}
+
+// ─────── TRANSACTIONS ───────
+async function loadTransactions() {
+  const txns = await api('/api/transactions');
+  const tbody = document.getElementById('txn-tbody');
+  if (!txns.length) { tbody.innerHTML='<tr><td colspan="8" class="empty">No transactions yet</td></tr>'; return; }
+  tbody.innerHTML = txns.map(t=>`
+    <tr>
+    <td style="color:var(--muted);font-size:12px">#${t.txn_id}</td>
+    <td style="font-weight:500;color:var(--navy)">${t.property_title||'—'}</td>
+    <td style="color:var(--muted)">${t.client_name||'—'}</td>
+    <td style="color:var(--muted)">${t.agent_name||'—'}</td>
+    <td><span class="badge ${t.type==='Sale'?'sold':'rented'}">${t.type}</span></td>
+    <td style="color:var(--muted)">${t.date}</td>
+    <td style="font-weight:600;color:var(--navy)">${fmt_price(t.payment_amount || 0)}</td>
+    <td style="color:var(--muted)">${t.payment_mode||'—'}</td>
+    </tr>
+  `).join('');
+}
+
+// ─────── INQUIRIES ───────
+async function loadInquiries() {
+  const inqs = await api('/api/inquiries');
+  const tbody = document.getElementById('inq-tbody');
+  if (!inqs.length) { tbody.innerHTML='<tr><td colspan="5" class="empty">No inquiries yet</td></tr>'; return; }
+  tbody.innerHTML = inqs.map(i=>`
+    <tr><td><div style="display:flex;align-items:center;gap:10px">
+      ${avatar(i.client_name||'?',32)}
+      <div style="font-weight:500;color:var(--navy)">${i.client_name||'—'}</div>
+    </div></td>
+    <td style="color:var(--muted)">${i.client_phone||'—'}</td>
+    <td style="color:var(--sky);font-size:13px">${i.property_title||'—'}</td>
+    <td style="color:var(--muted);max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${i.message||'—'}</td>
+    <td style="color:var(--muted)">${i.date}</td>
+    </tr>
+  `).join('');
+}
+
+// ─────── ANALYTICS ───────
+async function loadAnalytics() {
+  const s = await api('/api/stats');
+  document.getElementById('ana-summary').innerHTML = `
+    <div class="sum-card"><div class="sum-val">${s.properties}</div><div class="sum-lbl">Total Properties</div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${s.properties ? Math.min((s.available / s.properties) * 100, 100) : 0}%;background:var(--sky)"></div></div>
+    </div>
+    <div class="sum-card"><div class="sum-val">${fmt_price(s.revenue)}</div><div class="sum-lbl">Total Revenue</div>
+      <div class="progress-bar"><div class="progress-fill" style="width:75%;background:var(--aqua)"></div></div>
+    </div>
+    <div class="sum-card"><div class="sum-val">${s.transactions}</div><div class="sum-lbl">Transactions</div>
+      <div class="progress-bar"><div class="progress-fill" style="width:60%;background:var(--gold)"></div></div>
+    </div>
+  `;
+
+  const ana = await api('/api/analytics');
+
+  function barChart(container, data, colorArr) {
+    const maxV = Math.max(...data.map(d=>d.value), 1);
+    container.innerHTML = data.map((d,i)=>`
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+        <div style="min-width:100px;font-size:12.5px;color:var(--text);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${d.label}</div>
+        <div style="flex:1;height:10px;background:var(--border);border-radius:5px;overflow:hidden">
+          <div style="height:100%;width:${Math.round(d.value/maxV*100)}%;background:${colorArr[i%colorArr.length]};border-radius:5px;transition:width .6s"></div>
+        </div>
+        <div style="min-width:28px;font-size:12px;font-weight:600;color:var(--navy);text-align:right">${d.value}</div>
+      </div>
+    `).join('');
+  }
+
+  barChart(document.getElementById('ana-type'), ana.by_type, COLORS);
+  barChart(document.getElementById('ana-status'), ana.by_status, ['#00B8A0','#E0485F','#F0A500']);
+  barChart(document.getElementById('ana-city'), ana.by_city, COLORS);
+  barChart(document.getElementById('ana-agent'), ana.agent_perf, ['#2280D8','#6B52D4','#00B8A0']);
+}
+
+// ─────── LOOKUPS ───────
+async function loadLookups() {
+  if (lookups.types) return;
+  const [types, locations, agents, clients, props] = await Promise.all([
+    api('/api/lookup/types'), api('/api/lookup/locations'),
+    api('/api/lookup/agents-simple'), api('/api/lookup/clients-simple'),
+    api('/api/lookup/properties-simple')
+  ]);
+  lookups = {types, locations, agents, clients, props};
+}
+
+function optHtml(arr, idKey, nameKey) {
+  return arr.map(x=>`<option value="${x[idKey]}">${x[nameKey]}</option>`).join('');
+}
+
+// ─────── MODALS ───────
+function openAddModal() { openModal('add', currentPage); }
+
+async function openModal(action, page, data={}) {
+  await loadLookups();
+  modalAction = action;
+  editId = data.id || null;
+  const isEdit = action === 'edit';
+  let title = '', body = '';
+
+  if (page === 'properties') {
+    title = isEdit ? 'Edit Property' : 'Add Property';
+    body = `<div class="form-grid">
+      <div class="fg full"><label class="flbl">Title</label><input class="finp" id="f-title" placeholder="Property name" value="${data.title||''}"/></div>
+      <div class="fg"><label class="flbl">Type</label><select class="finp" id="f-type"><option value="">Select type</option>${optHtml(lookups.types,'type_id','type_name')}</select></div>
+      <div class="fg"><label class="flbl">Status</label><select class="finp" id="f-status"><option>Available</option><option>Sold</option><option>Rented</option></select></div>
+      <div class="fg"><label class="flbl">Price (₹)</label><input class="finp" id="f-price" type="number" placeholder="e.g. 4500000" value="${data.price||''}"/></div>
+      <div class="fg"><label class="flbl">Size (sqft)</label><input class="finp" id="f-size" type="number" placeholder="e.g. 1200" value="${data.size||''}"/></div>
+      <div class="fg"><label class="flbl">City</label><input class="finp" id="f-loc" placeholder="e.g. New York" value="${data.city||''}"/></div>
+      <div class="fg"><label class="flbl">Agent</label><select class="finp" id="f-agent"><option value="">Select agent</option>${optHtml(lookups.agents,'agent_id','name')}</select></div>
+    </div>`;
+    if (data.status) setTimeout(()=>{
+      document.getElementById('f-status').value = data.status;
+      document.getElementById('f-type').value = data.type_id||'';
+      document.getElementById('f-agent').value = data.agent_id||'';
+    },10);
+  } else if (page === 'clients') {
+    title = isEdit ? 'Edit Client' : 'Add Client';
+    body = `<div class="form-grid">
+      <div class="fg full"><label class="flbl">Full Name</label><input class="finp" id="f-name" placeholder="Client name" value="${data.name||''}"/></div>
+      <div class="fg"><label class="flbl">Phone</label><input class="finp" id="f-phone" placeholder="Phone number" value="${data.phone||''}"/></div>
+      <div class="fg"><label class="flbl">Email</label><input class="finp" id="f-email" type="email" placeholder="Email address" value="${data.email||''}"/></div>
+      <div class="fg full"><label class="flbl">Budget (₹)</label><input class="finp" id="f-budget" type="number" placeholder="e.g. 5000000" value="${data.budget||''}"/></div>
+    </div>`;
+  } else if (page === 'agents') {
+    title = isEdit ? 'Edit Agent' : 'Add Agent';
+    body = `<div class="form-grid">
+      <div class="fg full"><label class="flbl">Full Name</label><input class="finp" id="f-name" placeholder="Agent name" value="${data.name||''}"/></div>
+      <div class="fg"><label class="flbl">Phone</label><input class="finp" id="f-phone" placeholder="Phone number" value="${data.phone||''}"/></div>
+      <div class="fg"><label class="flbl">Email</label><input class="finp" id="f-email" type="email" placeholder="Email address" value="${data.email||''}"/></div>
+      <div class="fg full"><label class="flbl">Commission (%)</label><input class="finp" id="f-commission" type="number" min="1" max="20" placeholder="e.g. 5" value="${data.commission||5}"/></div>
+    </div>`;
+  } else if (page === 'transactions') {
+    title = 'Record Transaction';
+    body = `<div class="form-grid">
+      <div class="fg full"><label class="flbl">Property</label><select class="finp" id="f-prop"><option value="">Select available property</option>${optHtml(lookups.props,'property_id','title')}</select></div>
+      <div class="fg"><label class="flbl">Client</label><select class="finp" id="f-client"><option value="">Select client</option>${optHtml(lookups.clients,'client_id','name')}</select></div>
+      <div class="fg"><label class="flbl">Agent</label><select class="finp" id="f-agent"><option value="">Select agent</option>${optHtml(lookups.agents,'agent_id','name')}</select></div>
+      <div class="fg"><label class="flbl">Type</label><select class="finp" id="f-type"><option>Sale</option><option>Rent</option></select></div>
+      <div class="fg"><label class="flbl">Date</label><input class="finp" id="f-date" type="date" value="${new Date().toISOString().split('T')[0]}"/></div>
+      <div class="fg"><label class="flbl">Amount (₹)</label><input class="finp" id="f-amount" type="number" placeholder="Payment amount"/></div>
+      <div class="fg"><label class="flbl">Payment Mode</label><select class="finp" id="f-mode"><option>Bank Transfer</option><option>UPI</option><option>Cheque</option><option>Cash</option></select></div>
+    </div>`;
+  } else if (page === 'inquiries') {
+    title = 'Add Inquiry';
+    body = `<div class="form-grid">
+      <div class="fg"><label class="flbl">Client</label><select class="finp" id="f-client"><option value="">Select client</option>${optHtml(lookups.clients,'client_id','name')}</select></div>
+      <div class="fg"><label class="flbl">Property</label><select class="finp" id="f-prop2"><option value="">Select property</option>${optHtml(lookups.props.concat(await api('/api/properties').then(ps=>ps.filter(p=>p.status!=='Available'))),'property_id','title')}</select></div>
+      <div class="fg full"><label class="flbl">Message</label><textarea class="finp" id="f-msg" placeholder="Client inquiry message…">${data.message||''}</textarea></div>
+      <div class="fg"><label class="flbl">Date</label><input class="finp" id="f-date" type="date" value="${new Date().toISOString().split('T')[0]}"/></div>
+    </div>`;
+  }
+
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-body').innerHTML = body;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+async function saveModal() {
+  const page = currentPage;
+  let payload = {}, url = '', method = 'POST';
+
+  try {
+    if (page === 'properties') {
+      payload = {
+        title: document.getElementById('f-title').value.trim(),
+        type_id: +document.getElementById('f-type').value,
+        status: document.getElementById('f-status').value,
+        price: +document.getElementById('f-price').value,
+        size: +document.getElementById('f-size').value,
+        city: document.getElementById('f-loc').value.trim(),
+        agent_id: +document.getElementById('f-agent').value
+      };
+      if (!payload.title || !payload.price || !payload.type_id || !payload.city || !payload.agent_id) { toast('Please fill all required fields','⚠️'); return; }
+      url = editId ? `/api/properties/${editId}` : '/api/properties';
+      method = editId ? 'PUT' : 'POST';
+    } else if (page === 'clients') {
+      payload = { name: document.getElementById('f-name').value.trim(), phone: document.getElementById('f-phone').value, email: document.getElementById('f-email').value, budget: +document.getElementById('f-budget').value };
+      if (!payload.name) { toast('Name is required','⚠️'); return; }
+      url = editId ? `/api/clients/${editId}` : '/api/clients';
+      method = editId ? 'PUT' : 'POST';
+    } else if (page === 'agents') {
+      payload = { name: document.getElementById('f-name').value.trim(), phone: document.getElementById('f-phone').value, email: document.getElementById('f-email').value, commission: +document.getElementById('f-commission').value||5 };
+      if (!payload.name) { toast('Name is required','⚠️'); return; }
+      url = editId ? `/api/agents/${editId}` : '/api/agents';
+      method = editId ? 'PUT' : 'POST';
+    } else if (page === 'transactions') {
+      payload = { property_id: +document.getElementById('f-prop').value, client_id: +document.getElementById('f-client').value, agent_id: +document.getElementById('f-agent').value, type: document.getElementById('f-type').value, date: document.getElementById('f-date').value, amount: +document.getElementById('f-amount').value, mode: document.getElementById('f-mode').value };
+      if (!payload.property_id || !payload.client_id || !payload.agent_id) { toast('Fill all required fields','⚠️'); return; }
+      url = '/api/transactions'; method = 'POST';
+    } else if (page === 'inquiries') {
+      payload = { client_id: +document.getElementById('f-client').value, property_id: +document.getElementById('f-prop2').value, message: document.getElementById('f-msg').value, date: document.getElementById('f-date').value };
+      if (!payload.client_id || !payload.property_id) { toast('Fill all required fields','⚠️'); return; }
+      url = '/api/inquiries'; method = 'POST';
+    }
+
+    await api(url, {method, body: JSON.stringify(payload)});
+    closeModal();
+    lookups = {}; // reset lookups cache so property lists refresh
+    loadPage(page);
+    toast(editId ? 'Updated successfully ✓' : 'Added successfully ✓', '✅');
+    editId = null;
+  } catch(e) { toast('Error: ' + e.message, '❌'); }
+}
+
+async function editProperty(id) {
+  const p = await api(`/api/properties/${id}`);
+  editId = id;
+  openModal('edit', 'properties', {...p, id});
+}
+function editClient(id,name,phone,email,budget) { editId=id; openModal('edit','clients',{id,name,phone,email,budget}); }
+function editAgent(id,name,phone,email,commission) { editId=id; openModal('edit','agents',{id,name,phone,email,commission}); }
+
+async function deleteItem(url, label, reload) {
+  if (!confirm(`Delete this ${label}? This cannot be undone.`)) return;
+  await api(url, {method:'DELETE'});
+  reload();
+  toast(`${label} deleted`,'🗑');
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+  editId = null;
+}
+
+// ─────── SEARCH ───────
+function globalSearch(q) {
+  if (!q) return;
+  q = q.toLowerCase();
+  const page = currentPage;
+  document.querySelectorAll(`#page-${page} .tbl tbody tr`).forEach(tr => {
+    tr.style.display = tr.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+}
+
+// ─────── TOAST ───────
+function toast(msg, ico='✅') {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  document.getElementById('toast-ico').textContent = ico;
+  t.classList.add('show');
+  clearTimeout(t._to);
+  t._to = setTimeout(()=>t.classList.remove('show'), 3200);
+}
+
+// ─────── INIT ───────
+loadDashboard();
+</script>
+</body>
+</html>
