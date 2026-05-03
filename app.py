@@ -1,24 +1,22 @@
 from flask import Flask, request, jsonify, send_from_directory,render_template
 import mysql.connector
 import os
-
+from flask import jsonify
 app = Flask(__name__)
-@app.route("/")
-def home():
-    conn = get_db()
-    cursor = conn.cursor()
 
-    cursor.execute("SELECT * FROM Agent")
-    data = cursor.fetchall()
 
-    return str(data)
+
 # =========================
 # DATABASE CONNECTION
 # =========================
+@app.route("/api/properties")
+def properties():
+    return jsonify([
+        {"name": "Villa", "price": 500000}
+    ])
 
 
-import os
-import mysql.connector
+
 
 def get_db():
     conn = mysql.connector.connect(
@@ -26,7 +24,7 @@ def get_db():
         user=os.getenv("MYSQL_USER"),
         password=os.getenv("MYSQL_PASSWORD"),
         database=os.getenv("MYSQL_DATABASE"),
-        port=int(os.getenv("MYSQL_PORT"))
+        port = int(os.getenv("MYSQL_PORT") or 3306)
     )
     return conn
 
@@ -43,6 +41,13 @@ def add_header(response):
 # =========================
 # ANALYTICS
 # =========================
+
+
+@app.route("/")
+def home():
+    return render_template("index.html")
+
+
 @app.route("/api/analytics")
 def analytics():
     try:
